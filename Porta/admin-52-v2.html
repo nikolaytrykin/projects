@@ -1,0 +1,244 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ваши двери · Административная панель</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#342a24;background:#dedbd6;font:15px/1.45 Arial}
+button,input,select,textarea{font:inherit;color:inherit;background:white;border:1px solid #ded7ce;border-radius:7px;min-width:0;padding:10px 12px}
+button,select{cursor:pointer}button:hover{border-color:#735641}
+nav,header,.line,.tabs,.stats,.periods,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav{justify-content:center;position:sticky;top:0;background:#292622;z-index:5;padding:9px}
+nav button{background:transparent;color:#fff4ea;font-size:14px;padding:7px 10px;border:none}
+nav small{color:#d5c9b9}nav .active{background:#fff6e9;color:#33251c}
+main{display:flex;align-items:start;gap:14px;margin:14px;justify-content:center}
+article{width:100%;min-width:0;max-width:1390px;background:#faf9f6;container-type:inline-size}
+article+article{width:390px;flex:none;max-width:100%}
+.phone article:first-child,.wide article+article{display:none}
+header,.line{justify-content:space-between}
+header{padding:15px 4%;background:white;border-bottom:1px solid #e8e1d7}
+header strong{font:24px Georgia;letter-spacing:-.04em}
+section{padding:24px 4%;min-height:680px}
+h1,h2{font:normal 36px/1.15 Georgia;letter-spacing:-.035em;margin:0}
+h2{font-size:22px}
+small,.muted{color:#766b62;font-size:13px}
+.tabs button,.periods button,.text{background:none;border-color:transparent;font-size:14px}
+.tabs .on,.periods .on{background:#eae1d5;color:#503b2b}
+.periods{gap:2px}.periods button{padding:8px 10px}
+.stats{margin:20px 0 12px;display:grid;grid-template-columns:repeat(5,1fr)}
+.stats button{padding:14px;text-align:left}
+.stats .on,.primary{color:white;background:#59412f;border-color:#59412f}
+.stats strong{display:block;font:normal 30px Georgia;margin-top:8px}
+.dot{display:inline-block;width:8px;height:8px;background:var(--tone);border-radius:50%;margin-right:6px}
+.box{padding:20px;background:white;border:1px solid #e8e1d7;border-radius:10px;margin-bottom:16px}
+.plot{display:flex;gap:4px;height:152px;align-items:end;margin:10px 0 22px;background:repeating-linear-gradient(to top,#eee9e2 0 1px,transparent 1px 33.33%)}
+.bar{position:relative;flex:1;background:#b69c7b;border-radius:4px 4px 0 0;max-width:90px;min-width:0}
+.bar:last-child{background:#705338}
+.bar span,.bar small{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px}
+.bar span{top:-20px}.bar small{top:calc(100% + 6px)}
+.table{padding:0;overflow:hidden}
+.entry,.head{display:grid;align-items:center;grid-template-columns:1fr 1.65fr 1.35fr 1.6fr 1.2fr 14px;gap:10px;width:100%;padding:14px 18px;font-size:14px;text-align:left;border:none;border-top:1px solid #efeae4;border-radius:0}
+.head{background:#f3eee7;color:#665546;font-size:13px}
+.entry:hover{background:#f9f5ef}.entry.new{font-weight:bold}
+.entry .status{white-space:nowrap;font-size:13px}.entry .arrow{font-size:20px}
+.tools{padding:16px}
+footer{justify-content:center;padding:12px}
+.filters{display:flex;flex-wrap:wrap;gap:6px}.filters input{width:190px}
+.shade{position:absolute;inset:0;background:#29221a66;display:flex;justify-content:flex-end;align-items:flex-start;z-index:2}
+.frame{position:relative}
+.drawer{width:min(100%,435px);padding:22px;background:white;position:sticky;top:60px;max-height:calc(100dvh - 65px);overflow:auto;border-radius:10px;box-shadow:0 12px 35px #35241530}
+.drawer h2{margin-top:12px}
+.drawer p{margin:4px 0 16px}
+.drawer select,.drawer .primary{width:100%;margin:7px 0}
+.drawer details{margin:15px 0}
+form{max-width:680px;margin-top:22px}label{display:grid;gap:5px;margin-bottom:15px}
+textarea{min-height:75px}input,textarea{width:100%}
+.dates{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.dates input{max-width:150px}
+@container(max-width:780px){
+header{gap:4px;padding:10px 4%}header strong{font-size:20px}.tabs{gap:0}.tabs button{padding:9px 6px;font-size:13px}
+section{padding-top:18px}h1{font-size:30px}
+.stats{grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.stats button{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;font-size:14px}
+.stats strong{margin:0;font-size:22px}.stats button:first-child{grid-column:span 2}
+.periods button{font-size:13px;padding:8px 6px}
+.box:not(.table){padding:14px}.plot{height:113px}.bar small{font-size:10px}
+.head{display:none}.entry{grid-template-columns:1fr auto;gap:4px;padding:13px}
+.entry .status{grid-area:1/2}.entry .kind{grid-area:2/1}.entry .who{grid-area:2/2;text-align:right}
+.entry .arrow{display:none}.tools{padding:12px}.filters{width:100%}.filters input{flex:1;width:100px}
+.drawer{padding:16px}.tabs .on{background:#efe8dd}
+}
+@media(max-width:1210px){main.both{flex-direction:column;align-items:center}}
+@media(max-width:760px){main{margin:0}nav small{display:none}main.both article+article{display:none}}
+
+.notice label{font-weight:bold}
+.notice .switch{display:flex;align-items:center;gap:10px;font-weight:400}
+.switch input{width:20px;height:20px;accent-color:#59412f}
+.preview{margin:12px 0;padding:12px;background:#f5ebd6;border-left:4px solid #a87e3d;white-space:pre-wrap;overflow-wrap:anywhere}
+.notice h2{margin-bottom:18px}
+.notice .line{justify-content:flex-start}
+.notice textarea{min-height:96px;font-weight:400}
+</style>
+<nav><button class="active">Обе версии</button><button>Компьютер</button><button>Телефон</button><small>Макет · Вымышленные заявки · 17 декабря 2026</small><button id="reset">Сбросить</button></nav>
+<main class="both"><article></article><article></article></main>
+<script>
+const frames=[...document.querySelectorAll('article')]
+const statuses=['Новая','В работе','Завершена','Отказ']
+const labels=['Новые','В работе','Завершены','Отказы']
+const colors=['#d99c29','#5482b4','#63865d','#bc5d51']
+const types=['Замер','Вопрос','Доставка']
+const terms=['Как можно скорее','В течение двух недель','В течение месяца','Позже чем через месяц','Пока не определился']
+const names=['Анна','Михаил','Ольга','Виктор','Софья','Денис','Елена','Иван','Юлия','Алексей']
+const today=Date.UTC(2026,11,17)
+const day=86400000
+const iso=t=>new Date(t).toISOString().slice(0,10)
+const date=t=>iso(t).slice(5).split('-').reverse().join('.')
+const dot=i=>i<0?'':'<i class="dot" style="--tone:'+colors[i]+'"></i>'
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const rows=[]
+for(let d=0;d<30;d++){
+ const count=[11,17,13,16,8,12,9,15,7,10][d%10]
+ for(let j=0;j<count;j++){
+  const i=rows.length
+  const time=new Date(today+(983-j*51)*60000).toISOString().slice(11,16)
+  rows.push({id:1257-i,date:today-d*day,time,name:names[i%10],type:i%3,status:i<4?0:i<14?1:i%7?2:3})
+ }
+}
+const initial=rows.map(r=>r.status)
+let state={page:0,tab:1,period:1,status:-1,start:today-6*day,end:today,query:'',kind:-1}
+let settings=['info@example.com','09:00','20:00','18:00','При заказе дверей замер бесплатный. Без заказа — 1 500 ₽.','Москва и ближайшее Подмосковье (до 10 км от МКАД). Дальше — по договорённости.','Стоимость установки рассчитываем после замера.']
+const fields=['Контактная почта','Начало рабочего дня · МСК','Конец рабочего дня · МСК','С этого времени звоним завтра · МСК','Условия замера','Доставка','Монтаж']
+const button=(txt,act,active=false)=>`<button class="${active?'on':''}" onclick="${act}">${txt}</button>`
+function change(patch){Object.assign(state,{page:0},patch);draw()}
+function period(i){
+ const n=[1,7,30][i]
+ change(i===3?{period:i}:{period:i,start:today-(n-1)*day,end:today})
+}
+function range(form){
+ const a=form.elements.start.valueAsNumber,b=form.elements.end.valueAsNumber
+ if(a>b){form.querySelector('small').textContent='Проверьте порядок дат';return}
+ change({start:a,end:b})
+}
+function chart(rowsInPeriod){
+ const n=(state.end-state.start)/day+1
+ const counts=Array(n).fill(0)
+ for(const r of rowsInPeriod)counts[(r.date-state.start)/day]++
+ const peak=Math.max(1,...counts)
+ return counts.map((v,i)=>{
+ const label=date(state.start+i*day)
+ return `<div class="bar" title="${label} · ${v}" style="height:${Math.max(1,v/peak*84)}%">${n<10?'<span>'+v+'</span>':''}${i%Math.ceil(n/7)===0?'<small>'+label+'</small>':''}</div>`
+ }).join('')
+}
+function dashboard(){
+ const r=rows.filter(x=>x.date>=state.start&&x.date<=state.end)
+ return `<div class="line"><h1>Заявки</h1><div class="periods">${['Сегодня','7 дней','30 дней','Свой период'].map((t,i)=>button(t,'period('+i+')',state.period===i)).join('')}</div></div>
+ ${state.period===3?`<form class="dates" onsubmit="event.preventDefault();range(this)"><input aria-label="С" type="date" min="${iso(today-29*day)}" max="${iso(today)}" name="start" required value="${iso(state.start)}"> — <input aria-label="По" type="date" name="end" min="${iso(today-29*day)}" max="${iso(today)}" required value="${iso(state.end)}"><button>Применить</button><small></small></form>`:''}
+ <div class="stats">${['Всего',...labels].map((t,i)=>button('<span>'+dot(i-1)+t+'</span><strong>'+(i?r.filter(x=>x.status===i-1).length:r.length)+'</strong>','change({status:'+(i-1)+'})',state.status===i-1)).join('')}</div>
+ <div class="box"><div class="line"><h2>Поступление заявок</h2><small>${date(state.start)} — ${date(state.end)}</small></div><div class="plot">${chart(r)}</div></div>
+ <div class="box table"><div class="line tools"><h2>${state.status<0?'Все заявки':labels[state.status]}</h2><div class="filters"><input aria-label="Поиск" placeholder="Имя или номер" value="${esc(state.query)}" oninput="search(this)"><select aria-label="Тип" onchange="change({kind:+this.value})">${['Все типы',...types].map((v,i)=>`<option value="${i-1}" ${state.kind===i-1?'selected':''}>${v}</option>`).join('')}</select></div></div>
+ <div class="head"><span>Номер</span><span>Дата · МСК</span><span>Тип</span><span>Покупатель</span><span>Статус</span></div><div class="results">${list()}</div></div><small>Демонстрационные данные за 30 дней. Изменения действуют до перезагрузки.</small>`
+}
+function search(input){
+ state.query=input.value;state.page=0
+ frames.forEach(f=>{f.querySelector('.filters input').value=state.query;f.querySelector('.results').innerHTML=list()})
+}
+function list(){
+ const filtered=rows.filter(x=>x.date>=state.start&&x.date<=state.end&&(state.status<0||x.status===state.status)&&(state.kind<0||x.type===state.kind)&&(x.name+' '+x.id).toLowerCase().includes(state.query.trim().toLowerCase().replace('#','')))
+ const pages=Math.ceil(filtered.length/8)
+ state.page=Math.max(0,Math.min(state.page,pages-1))
+ if(!pages)return '<p class="tools">Заявок по этим условиям нет.</p>'
+ return filtered.slice(state.page*8,state.page*8+8).map(x=>`<button class="entry ${x.status===0?'new':''}" onclick="openRow(this,${x.id})"><span>№ ${x.id}</span><small>${date(x.date)} · ${x.time}</small><span class="kind">${types[x.type]}</span><span class="who">${x.name}</span><span class="status">${dot(x.status)}${statuses[x.status]}</span><span class="arrow">›</span></button>`).join('')+`<footer>${state.page?button('← Назад','change({page:state.page-1})'):''}<small>${state.page+1} из ${pages} · ${filtered.length} заявок</small>${state.page+1<pages?button('Далее →','change({page:state.page+1})'):''}</footer>`
+}
+function openRow(btn,id){
+ const frame=btn.closest('article')
+ const r=rows.find(x=>x.id===id)
+ if(!r.status)r.status=1
+ draw()
+ const overlay=document.createElement('div')
+ overlay.className='shade'
+ const products=['Вуд Классик-13 · Whitey · 101-0842','Ручка Bravo FIN 16/006 · 053-0033','Плинтус S-70.16 · 156-0360']
+ overlay.innerHTML=`<div class="drawer" role="dialog" aria-label="Заявка"><div class="line"><strong>№ ${id}　·　${types[r.type]}</strong><button aria-label="Закрыть" onclick="draw()">×</button></div><small>${date(r.date)}.2026 · ${r.time} МСК</small>
+ <h2>${r.name}</h2><p>+7 (000) 000-${String(id).slice(-4)}</p>
+ ${r.type===1?'<small>Вопрос</small><p>Можно ли посмотреть образцы отделки дома?</p>':'<small>Адрес</small><p>Москва, Примерная улица, д. 12, кв. 8</p><small>Срок заказа</small><p>'+terms[id%5]+'</p>'+(r.type===0?'<small>Количество дверей</small><p>3</p>':'')+'<small>Комментарий</small><p>Удобнее после 15:00.</p>'}
+ <details open><summary>Выбранные товары</summary>${products.slice(r.type===2?1:0,r.type===1?1:3).map(v=>'<p>'+v+'</p>').join('')}</details>
+ <label>Статус<select>${statuses.map((x,i)=>'<option value="'+i+'" '+(r.status===i?'selected':'')+'>'+x+'</option>').join('')}</select></label>
+ <button class="primary">Сохранить</button><button class="text">Отметить непрочитанной</button></div>`
+ overlay.onclick=e=>{if(e.target===overlay)draw()}
+ overlay.querySelector('.primary').onclick=()=>{r.status=+overlay.querySelector('select').value;draw()}
+ overlay.querySelector('.text').onclick=()=>{r.status=0;draw()}
+ frame.querySelector('.frame').append(overlay)
+ overlay.querySelector('button').focus({preventScroll:true})
+}
+
+const noticeKey='porte-vostre.demo.notice.v1'
+function readNotice(){
+ try{
+  return JSON.parse(localStorage.getItem(noticeKey)) || {text:'',enabled:false}
+ }catch{
+  return {text:'',enabled:false}
+ }
+}
+
+let notice=readNotice()
+function noticeEditor(){
+ return `<form class="box notice" onsubmit="event.preventDefault();publish(this)">
+ <h2>Объявление на главной</h2>
+ <label>Текст объявления<textarea name="message" rows="3" oninput="preview(this.form)" placeholder="Например, сегодня работаем до 15:00">${esc(notice.text)}</textarea></label>
+ <label class="switch"><input type="checkbox" name="enabled" ${notice.enabled?'checked':''} onchange="preview(this.form)">Показывать на главной</label>
+ <small>Предпросмотр под шапкой сайта</small>
+ <div class="preview">${notice.enabled?esc(notice.text):'Объявление скрыто'}</div>
+ <div class="line"><button class="primary">Сохранить объявление</button>
+ <button type="button" onclick="openHome()">Открыть главную ↗</button></div>
+ <p class="muted" role="status">Макет сохраняет объявление в этом браузере. График работы задаётся отдельно.</p>
+ </form>`
+}
+function openHome(){
+ const file='home-47-v3.html'
+ const target=new URL(location.protocol==='file:'?file:'/files/'+file,location.href)
+ if(location.protocol==='file:')target.hash='notice='+encodeURIComponent(notice.enabled?notice.text:'')
+ window.open(target.href,'_blank','noopener')
+}
+function preview(form){
+ const text=form.elements.message.value.trim()
+ const enabled=form.elements.enabled.checked
+ form.querySelector('.preview').textContent=enabled?(text||'Введите текст объявления'):'Объявление скрыто'
+ form.querySelector('p').textContent='Изменения ещё не сохранены'
+}
+function publish(form){
+ const text=form.elements.message.value.trim()
+ const enabled=form.elements.enabled.checked
+ if(enabled&&!text){
+  form.querySelector('p').textContent='Введите текст или отключите показ объявления.'
+  form.elements.message.focus()
+  return
+ }
+ notice={text,enabled}
+ let saved=true
+ try{localStorage.setItem(noticeKey,JSON.stringify(notice))}catch{saved=false}
+ frames.forEach(f=>{
+  const editor=f.querySelector('.notice')
+  editor.elements.message.value=text
+  editor.elements.enabled.checked=enabled
+  preview(editor)
+  editor.querySelector('p').textContent=saved?(enabled?'Объявление показано на главной':'Объявление скрыто'):'Хранилище недоступно. Проверьте настройки браузера.'
+ })
+}
+function preferences(){
+ return `<h1>Настройки</h1>${noticeEditor()}<form class="box general" onsubmit="event.preventDefault();save(this)">${fields.map((v,i)=>'<label>'+v+(i>3?'<textarea required>'+esc(settings[i])+'</textarea>':'<input required type="'+(i?'time':'email')+'" value="'+esc(settings[i])+'">')+'</label>').join('')}<button class="primary">Сохранить</button><p class="muted" role="status">Изменения действуют в макете до перезагрузки.</p></form>`
+}
+function save(form){
+ const values=[...form.querySelectorAll('input,textarea')].map(x=>x.value)
+ if(values[1]>=values[3]||values[3]>values[2]){form.querySelector('p').textContent='Проверьте время начала, переноса звонков и окончания работы.';return}
+ settings=values;draw()
+ frames.forEach(f=>f.querySelector('.general p').textContent='Сохранено в макете')
+}
+function draw(){
+ const view=state.tab?preferences():dashboard()
+ frames.forEach(f=>f.innerHTML=`<div class="frame"><header><strong>Ваши двери</strong><div class="tabs">${button('Заявки','change({tab:0})',!state.tab)}${button('Настройки','change({tab:1})',state.tab)}</div></header><section>${view}</section></div>`)
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.shade'))draw()})
+document.querySelectorAll('nav button:not(#reset)').forEach((b,i)=>b.onclick=()=>{
+ board.className=['both','wide','phone'][i]
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b))
+ window.scrollTo(0,0)
+})
+document.querySelector('#reset').onclick=()=>{localStorage.removeItem(noticeKey);location.reload()}
+draw()
+</script></html>
